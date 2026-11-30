@@ -78,13 +78,21 @@ function isValidField(value: unknown): boolean {
 export function validateInput(input: unknown): input is ExplanationInput {
   if (typeof input !== 'object' || input === null) return false;
   const obj = input as Record<string, unknown>;
-  return (
+  const baseValid = (
     isValidField(obj.roomLabel) &&
     isValidField(obj.startLabel) &&
     isValidField(obj.endLabel) &&
     typeof obj.isAvailable === 'boolean' &&
     isValidField(obj.reasonCode)
   );
+  if (!baseValid) return false;
+
+  // Fix F-03: Validate consistency between isAvailable and reasonCode
+  // If available, reasonCode must be AVAILABLE. If unavailable, reasonCode must not be AVAILABLE.
+  if (obj.isAvailable && obj.reasonCode !== 'AVAILABLE') return false;
+  if (!obj.isAvailable && obj.reasonCode === 'AVAILABLE') return false;
+
+  return true;
 }
 
 function countSentences(text: string): number {

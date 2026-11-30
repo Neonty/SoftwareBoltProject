@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { CheckCircle2, XCircle, Sparkles, Loader2, AlertCircle, RotateCcw } from 'lucide-react';
 import type { AvailabilityResult } from '@/types';
 import { minutesToLabel } from '@/availability';
@@ -24,6 +24,11 @@ type ExplainState =
 
 export function ResultPanel({ result, start, end, duration, showDuration, roomName }: ResultPanelProps) {
   const [explain, setExplain] = useState<ExplainState>({ status: 'idle' });
+
+  // Fix F-01: Reset explanation state whenever result or room/time context changes
+  useEffect(() => {
+    setExplain({ status: 'idle' });
+  }, [result, roomName, start, end]);
 
   const handleExplain = async () => {
     if (!result) return;

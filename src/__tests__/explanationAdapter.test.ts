@@ -84,6 +84,13 @@ describe('validateInput: rejects empty, malformed, and overly long input', () =>
   it('rejects an empty reasonCode', () => {
     expect(validateInput({ ...validInput, reasonCode: '' })).toBe(false);
   });
+
+  it('rejects contradictory isAvailable and reasonCode pairs (Fix F-03)', () => {
+    // isAvailable: true but reasonCode: BLOCKED
+    expect(validateInput({ ...validInput, isAvailable: true, reasonCode: 'BLOCKED' })).toBe(false);
+    // isAvailable: false but reasonCode: AVAILABLE
+    expect(validateInput({ ...validInput, isAvailable: false, reasonCode: 'AVAILABLE' })).toBe(false);
+  });
 });
 
 describe('generateExplanation: produces grounded, concise explanations', () => {
